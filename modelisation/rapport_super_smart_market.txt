@@ -1,0 +1,36 @@
+le chiffre d’affaires total pour le 14 août (275 186,59€ ou 284 243,88€)
+┌──────────────────┐
+│ chiffre_affaires │
+├──────────────────┤
+│ 284243.88        │
+└──────────────────┘
+le chiffre d’affaires par client pour le top 10 des clients
+┌────────────┬──────────────────┬───────────────────┐
+│ classement │ chiffre_affaires │      id_ext       │
+├────────────┼──────────────────┼───────────────────┤
+│ 1          │ 846.86           │ CUST-JNSOZSFORR88 │
+│ 2          │ 666.86           │ CUST-GM6VBAYAB8SF │
+│ 3          │ 644.18           │ CUST-L2ST2JHI7K9O │
+│ 4          │ 608.93           │ CUST-WU7ZKQJE4L17 │
+│ 5          │ 582.03           │ CUST-9WM83101QDTI │
+│ 6          │ 576.39           │ CUST-ZMAOVX8XYGJY │
+│ 7          │ 571.44           │ CUST-3K66CV0OHH7Q │
+│ 8          │ 531.09           │ CUST-CG23SXJDRNYR │
+│ 9          │ 477.35           │ CUST-D8IOFHVUFX3Y │
+│ 10         │ 463.73           │ CUST-IHN1HQRI7PYJ │
+└────────────┴──────────────────┴───────────────────┘
+la part de chiffre d’affaires encaissé par employé.
+┌────────────┬──────────────────┬───────────────────┐
+│ classement │ chiffre_affaires │      employe      │
+├────────────┼──────────────────┼───────────────────┤
+│ 1          │ 7818.82          │ Adélie Boulet     │
+│ 2          │ 7736.16          │ Eugène Jacquier   │
+│ 3          │ 6995.14          │ Charlène Delisle  │
+│ 4          │ 6616.46          │ Pierre Manoury    │
+│ 5          │ 6483.84          │ Tristan Arsenault │
+│ 6          │ 6361.22          │ Auriane Dufresne  │
+│ 7          │ 6133.34          │ Abelin Dutertre   │
+│ 8          │ 6112.37          │ Pierre Ange       │
+│ 9          │ 6111.18          │ Arnaud Lièvremont │
+│ 10         │ 6094.62          │ Patricia Rodier   │
+└────────────┴──────────────────┴───────────────────┘

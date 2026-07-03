@@ -1,0 +1,427 @@
+Analyse du problème du 15 Août
+Operations des logs
+┌─────────────────┬───────────────────┐
+│ date_operations │ nombre_operations │
+├─────────────────┼───────────────────┤
+│ 2024-08-14      │ 200594            │
+│ 2024-08-15      │ 6895              │
+└─────────────────┴───────────────────┘
+On trouve des operations effectuees lors du 15 Août. On peut supposer que c est la cause du changement de CA.
+En effet des ventes ont été insérées ce jour là. Or il n y avait pas de vente un jour férié. Ceci confirme notre hypothèse.
+┌────────┬──────────────┬───────────────────────────────────┬──────────┐
+│ action │ table_insert │              id_user              │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ 6895     │
+└────────┴──────────────┴───────────────────────────────────┴──────────┘
+Lorsquon étudie, on repère des champs qui se répète
+┌────────┬───────────────────────────────────┬────────────┬────────┬──────────────┬─────────────────────────────────────┬─────────────┬──────────────────────────────────┐
+│ id_log │              id_user              │    date    │ action │ table_insert │              id_ligne               │   champs    │              detail              │
+├────────┼───────────────────────────────────┼────────────┼────────┼──────────────┼─────────────────────────────────────┼─────────────┼──────────────────────────────────┤
+│ 200595 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 02KPN2CABZGYY8JRCE7LM7XA8RWSPXJQ4PV │ CUSTUMER_ID │ CUST-B8W3YSU9HIUX                │
+│ 200596 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 02KPN2CABZGYY8JRCE7LM7XA8RWSPXJQ4PV │ id_employe  │ 951e47dfa4c5298382d1b7d750b0b6a2 │
+│ 200597 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 02KPN2CABZGYY8JRCE7LM7XA8RWSPXJQ4PV │ EAN         │ 6386228298857                    │
+│ 200598 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 02KPN2CABZGYY8JRCE7LM7XA8RWSPXJQ4PV │ Date        │ 45518                            │
+│ 200599 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 02KPN2CABZGYY8JRCE7LM7XA8RWSPXJQ4PV │ ID ticket   │ t_2383                           │
+│ 200600 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 031Z15H20FGQUWW03LKW7LVMS7HKWNQDLD3 │ CUSTUMER_ID │ CUST-JVYY8X387IQC                │
+│ 200601 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 031Z15H20FGQUWW03LKW7LVMS7HKWNQDLD3 │ id_employe  │ faa8bfc560cae9451761b38ff37e6ee9 │
+│ 200602 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 031Z15H20FGQUWW03LKW7LVMS7HKWNQDLD3 │ EAN         │ 3071133780335                    │
+│ 200603 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 031Z15H20FGQUWW03LKW7LVMS7HKWNQDLD3 │ Date        │ 45518                            │
+│ 200604 │ 08c8b678f8e6f0caz05880ef4ebba10az │ 2024-08-15 │ INSERT │ Ventes       │ 031Z15H20FGQUWW03LKW7LVMS7HKWNQDLD3 │ ID ticket   │ t_1269                           │
+└────────┴───────────────────────────────────┴────────────┴────────┴──────────────┴─────────────────────────────────────┴─────────────┴──────────────────────────────────┘
+En réalité, un utilisateur a inséré 1379 lignes dans la table des ventes. Nous proposons detudier ces lignes pour comprendre pour quelle raison elle ont ete inserées
+┌────────┬──────────────┬───────────────────────────────────┬─────────────┬──────────┐
+│ action │ table_insert │              id_user              │   champs    │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼─────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ 1379     │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ Date        │ 1379     │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN         │ 1379     │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket   │ 1379     │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe  │ 1379     │
+└────────┴──────────────┴───────────────────────────────────┴─────────────┴──────────┘
+l utilisateur semble inconnu des employee tandis que tous les utilisateurs sont connus
+┌────────────┬───────────┬────────────┐
+│    date    │  prenom   │    nom     │
+├────────────┼───────────┼────────────┤
+│ 2024-08-15 │           │            │
+│ 2024-08-14 │           │            │
+│ 2024-08-14 │ Pierre    │ Beaumont   │
+│ 2024-08-14 │ Jean-Marc │ Beauvau    │
+│ 2024-08-14 │ Adélie    │ Boulet     │
+│ 2024-08-14 │ Ugo       │ Chevalier  │
+│ 2024-08-14 │ Amand     │ Coquelin   │
+│ 2024-08-14 │ Joseph    │ Courbet    │
+│ 2024-08-14 │ Damien    │ Courtet    │
+│ 2024-08-14 │ Auriane   │ Dufresne   │
+│ 2024-08-14 │ Victoria  │ Genet      │
+│ 2024-08-14 │ Sabine    │ Giraud     │
+│ 2024-08-14 │ Solange   │ Jacquet    │
+│ 2024-08-14 │ Arnaud    │ Lièvremont │
+│ 2024-08-14 │ Pierre    │ Manoury    │
+│ 2024-08-14 │ Laure     │ Maret      │
+│ 2024-08-14 │ Nassima   │ Picard     │
+│ 2024-08-14 │ Patricia  │ Rodier     │
+│ 2024-08-14 │ Jérémy    │ Vasseur    │
+│ 2024-08-14 │ Christian │ Vérany     │
+└────────────┴───────────┴────────────┘
+On étudies, champs par champ, les domaines de valeurs.
+On suppose ici que le champs employee n est pas liée particulièrement. Aucun employee ne ressort en plus.
+┌────────┬──────────────┬───────────────────────────────────┬────────────┬──────────────────────────────────┬──────────┐
+│ action │ table_insert │              id_user              │   champs   │              detail              │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼────────────┼──────────────────────────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 07c8b678f8e6f0cb04480ef9ebba10ce │ 18       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 0859b70a9ca905a870bfccc5f8440ba1 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 0bedce9aff7fb350ccb27055265c3cd1 │ 17       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 0cb5ad89e8ae7afefa9c17277062db16 │ 23       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 1c1d83678cc463b52366dae07cd14c8a │ 35       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 23e50fd96a8129e057a79ba0d5575c93 │ 23       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 2477db17c02f512ebc4b20f01a7edb55 │ 25       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 3084187cfabdb2a7de260f4387241ccc │ 35       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 342281771d02d2096972e38e78e7d6bd │ 31       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 37c6a856b2e14217855d808fbc8e56a7 │ 28       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 38680e129f45c49322cb12303b7fb655 │ 26       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 3a0271d540734228c98bcfc2fafe8277 │ 20       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 43710c31fab3c974c906d48477bd4a83 │ 16       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 4853b03deab973a1a8e466025bce5b52 │ 26       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 4efc10ff0f86c772d9949b490eb99ad3 │ 31       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 528c733809cb51a3634befb260b5d243 │ 19       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 578b43483938010803dcdf457753d923 │ 22       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 658e6925c1774feb2781a2888c9d4202 │ 39       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 6bf2742d580924ae05128018a3026aa4 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 6c1c3292c852c6c593b95cc146b00c0e │ 32       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 6d0cd9c04db768e471c92be478c88a32 │ 42       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 6fa61d0ecae0b563fef18d36b2039c8e │ 30       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 72ea514d4be3237b8a5786a3bb77759c │ 15       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 78524bb1fe1d5078c33113ddc6ca8f7b │ 22       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 803d880af14752773f6225d55f3bc5b4 │ 14       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 89a9efaded9823c38bfd5f70d24e364f │ 30       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 8d1001fbad3d2a60ff7530600ed5d55e │ 17       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 8f01946521386e040e94d44bbd945671 │ 19       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 91db02c3032e5a9fcfc581422c44398a │ 17       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 951e47dfa4c5298382d1b7d750b0b6a2 │ 33       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 9bc5a4ce59447208da2fb2912c4fbff7 │ 10       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ 9f29007d63c46217deeb64efc81eba9e │ 26       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ a0c9a3c869310ffbf3eb6ac24b9a19be │ 18       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ a7ada0770091e838e3dcd45265282820 │ 21       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ a7e6deb00de876cafcf64809cd659d0c │ 18       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ af969b090723911e6fd12c8da3b714ad │ 40       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ afb0ad3a096ceea09662ee8692cd5711 │ 25       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ b413ca065a762e8cf2e86cfea8b9c174 │ 11       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ b5a8777821fdab1a20a4bc0e5f98dfa0 │ 36       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ c12bfad8c0daead5bc1055c814069fe7 │ 25       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ c36c4a024dd3bbe72042482e25923378 │ 11       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ c495d16c3108a11ac8318269a85e9706 │ 31       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ c4f0909120cfde7086a3c1a56e96a015 │ 28       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ ccebbeb4d1c9ccf593c4308cef110237 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ d0921ae8a5b09f5d33e7c405943625d7 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ dd595f0f0b3400df2908f0be7723dad4 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ ddd71713c762283afb67295522774546 │ 24       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ e01e752175e05f00c8314ccb8da4c418 │ 38       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ e2107857114936ec4800f52684dee59f │ 28       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ e44eabec860498a79e675200bc8fa455 │ 25       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ f21c1650dd9340170266d47ec34eb6e8 │ 9        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ f491076a1ff2d873ebea809c11144542 │ 45       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ f6cd8ba3485769b3ad9bab5b7725858e │ 19       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ f93c7cff0b2eeb5ff91eba8606f78297 │ 9        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ fa836e3f5faf72d24e079235332169ce │ 28       │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ id_employe │ faa8bfc560cae9451761b38ff37e6ee9 │ 29       │
+└────────┴──────────────┴───────────────────────────────────┴────────────┴──────────────────────────────────┴──────────┘
+Une seule date est a modifier, la journee du 14
+┌────────┬──────────────┬───────────────────────────────────┬────────┬─────────────┬──────────┐
+│ action │ table_insert │              id_user              │ champs │ detail_date │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼────────┼─────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ Date   │ 2024-08-14  │ 1379     │
+└────────┴──────────────┴───────────────────────────────────┴────────┴─────────────┴──────────┘
+Aucun client ne semble sortir du lot.
+┌────────┬──────────────┬───────────────────────────────────┬─────────────┬───────────────────┬──────────┐
+│ action │ table_insert │              id_user              │   champs    │      detail       │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼─────────────┼───────────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-00UDDMXO8TU3 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-01R57HMGTQ5H │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-06H2XFYJTAGG │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-07GXQW1A5ATU │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0E2YANKIH6IA │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0GF4I62X1T96 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0GHCU2IJ4PWP │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0JWO8G3IQM6D │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0LLUXBN347CL │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0P2819PJWZ10 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0Q6DPH2HT4D4 │ 3        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0RFOLJOUIWM4 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0SIPVAIPXAT6 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0SRO1DI81B4U │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0T9PMU5Y4CEG │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0WEF507VPJHK │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0WEU5HABQE6R │ 5        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-0XPQY0ZGC4ZK │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-127RYB69Y9MO │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ CUSTUMER_ID │ CUST-16XUQREYSY41 │ 3        │
+└────────┴──────────────┴───────────────────────────────────┴─────────────┴───────────────────┴──────────┘
+Aucun produit en particulier
+┌────────┬──────────────┬───────────────────────────────────┬────────┬───────────────┬──────────┐
+│ action │ table_insert │              id_user              │ champs │    detail     │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼────────┼───────────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1001482647193 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1017260053553 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1018680897634 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1019838592908 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1021217282249 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1034305762878 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1048009131448 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 106140735022  │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1069521093298 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1097613906522 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1097936640835 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1118059383124 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1119172798214 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1122398414298 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1134062525202 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1140773690705 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1143034452008 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1146540530009 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1162266497208 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ EAN    │ 1162542293250 │ 1        │
+└────────┴──────────────┴───────────────────────────────────┴────────┴───────────────┴──────────┘
+Aucun ticket en particulier non plus
+┌────────┬──────────────┬───────────────────────────────────┬───────────┬────────┬──────────┐
+│ action │ table_insert │              id_user              │  champs   │ detail │ count(*) │
+├────────┼──────────────┼───────────────────────────────────┼───────────┼────────┼──────────┤
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1011 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_102  │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1041 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1044 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1059 │ 3        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1061 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1076 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1080 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1084 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1085 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1093 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_11   │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_111  │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1116 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1127 │ 3        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_113  │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1132 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1133 │ 2        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_1138 │ 1        │
+│ INSERT │ Ventes       │ 08c8b678f8e6f0caz05880ef4ebba10az │ ID ticket │ t_114  │ 1        │
+└────────┴──────────────┴───────────────────────────────────┴───────────┴────────┴──────────┘
+A ce stade nous savons qu un unique employé inconnu à injecté des ventes additionnelle le 15 août pour le 14 août. Il ne semble pas avoir voulu favoriser un client ou un employee en particulier. On emet ici l hypotèse qu il sagit en réalite de vente non comptabilisée avant la coupure. Pour le verifier on verifie si les ticket ajoutées le 15 étaient déjà la le 14.
+A priori, chaque ligne n a ete ajoutee ou modifiee qu une fois
+Il semble qu il nexiste pas un couple ticket/employee sur deux jours differents
+┌───────────┬───────────────┬───────────┬────────────┐
+│ nb_lignes │      ean      │ id_ticket │ date_ligne │
+├───────────┼───────────────┼───────────┼────────────┤
+│ 604       │               │           │            │
+│ 2         │ 2464229342095 │ t_466     │ 45518      │
+│ 2         │ 2527251597586 │ t_2771    │ 45518      │
+│ 2         │ 3871625818834 │ t_4305    │ 45518      │
+│ 2         │ 3967243081838 │ t_4280    │ 45518      │
+│ 2         │ 4304493958931 │ t_3781    │ 45518      │
+│ 2         │ 5104882903509 │ t_3297    │ 45518      │
+│ 2         │ 5156070757545 │ t_464     │ 45518      │
+│ 2         │ 6209504824161 │ t_4298    │ 45518      │
+│ 2         │ 6378379730674 │ t_3963    │ 45518      │
+│ 2         │ 6867155078313 │ t_2871    │ 45518      │
+│ 2         │ 6891858771917 │ t_3712    │ 45518      │
+│ 2         │ 7005929258043 │ t_580     │ 45518      │
+│ 2         │ 7102886648623 │ t_178     │ 45518      │
+│ 2         │ 7967590906235 │ t_3323    │ 45518      │
+│ 2         │ 8508049492167 │ t_1697    │ 45518      │
+│ 2         │ 853915402366  │ t_2312    │ 45518      │
+│ 2         │ 8589632878977 │ t_1924    │ 45518      │
+│ 2         │ 9886289564461 │ t_3940    │ 45518      │
+│ 2         │ 9888656940244 │ t_2427    │ 45518      │
+└───────────┴───────────────┴───────────┴────────────┘
+On prend trois exemples de tickets dont on vas comparer levolution du 14 au 15 août
+┌───────────┬──────────────────────────────────┬───────────────────┬──────────────────────┬───────────────┐
+│ id_ticket │            id_employe            │    customer_id    │ date_insertion_ligne │      ean      │
+├───────────┼──────────────────────────────────┼───────────────────┼──────────────────────┼───────────────┤
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 1568729067626 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 1794870415030 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 2114525404834 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 232466769986  │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 2454419928377 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 270640059084  │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 3008794293348 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 3475923383029 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4011700181076 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4056473333712 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4246847138999 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4353801860252 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4606142407140 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 4902610415274 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 499933973025  │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 5134401071941 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 5156070757545 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 5156070757545 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 5491861143553 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 5728113915585 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 6099090547680 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 6379332353944 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 6792272882666 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 7762230139816 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 7805462994537 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 7957579599557 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 8573131435723 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 8802867276056 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 8880649592054 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9291806544598 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9500204729536 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9713218406342 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9798422074089 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9822635897900 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-14           │ 9903619952987 │
+│ t_464     │ 9bc5a4ce59447208da2fb2912c4fbff7 │ CUST-RSN3KJNE2QBV │ 2024-08-15           │ 6490105637045 │
+└───────────┴──────────────────────────────────┴───────────────────┴──────────────────────┴───────────────┘
+Dans nos trois exemple il semble qu on ajoute des produits aux tickets. Est-ce que ces produits sont dun meme groupe?
+Il semble que non
+┌──────────────────────────────┬────────────────────────────────────┬───────────────────┐
+│           category           │               rayon                │ nombre_de_tickets │
+├──────────────────────────────┼────────────────────────────────────┼───────────────────┤
+│ Produits Secs & Conserves    │ pates                              │ 7                 │
+│ Produits Secs & Conserves    │ riz et farines                     │ 4                 │
+│ Produits Secs & Conserves    │ produits patisserie                │ 14                │
+│ Produits Secs & Conserves    │ chips                              │ 4                 │
+│ Produits Secs & Conserves    │ soupes                             │ 18                │
+│ Produits Secs & Conserves    │ desserts a preparer                │ 8                 │
+│ Produits Secs & Conserves    │ laits                              │ 5                 │
+│ Produits Secs & Conserves    │ epices et poivre                   │ 4                 │
+│ Produits Secs & Conserves    │ huiles                             │ 5                 │
+│ Produits Secs & Conserves    │ condiments                         │ 6                 │
+│ Produits Secs & Conserves    │ sauces                             │ 5                 │
+│ Produits Secs & Conserves    │ sucres                             │ 7                 │
+│ Produits Secs & Conserves    │ produits pour enfants              │ 4                 │
+│ Produits Secs & Conserves    │ aide culinaire                     │ 7                 │
+│ Produits Secs & Conserves    │ produits dietetiques et biologique │ 39                │
+│ Produits Secs & Conserves    │ cafes                              │ 18                │
+│ Produits Secs & Conserves    │ thes et infusions                  │ 26                │
+│ Produits Secs & Conserves    │ petit dejeuner et cereales         │ 14                │
+│ Produits Secs & Conserves    │ conserves                          │ 23                │
+│ Produits Secs & Conserves    │ plats cuisines                     │ 34                │
+│ Produits Secs & Conserves    │ alim chien                         │ 5                 │
+│ Produits Secs & Conserves    │ alim.chats                         │ 8                 │
+│ Produits Secs & Conserves    │ confitures                         │ 22                │
+│ Produits Secs & Conserves    │ desserts                           │ 4                 │
+│ Produits Secs & Conserves    │ tablettes chocolat                 │ 19                │
+│ Produits Secs & Conserves    │ biscuits                           │ 20                │
+│ Produits Secs & Conserves    │ aperitifs                          │ 7                 │
+│ Produits Secs & Conserves    │ biscottes                          │ 6                 │
+│ Produits Secs & Conserves    │ confiseries                        │ 9                 │
+│ Soins de la Maison           │ lessives                           │ 9                 │
+│ Soins de la Maison           │ produits vaisselle et lavage       │ 4                 │
+│ Soins de la Maison           │ droguerie                          │ 9                 │
+│ Soins de la Maison           │ essuie tout                        │ 2                 │
+│ Soins de la Maison           │ papier toilette                    │ 0                 │
+│ Boissons                     │ aperitifs alcoolises               │ 5                 │
+│ Boissons                     │ vins aperitifs                     │ 3                 │
+│ Boissons                     │ vins doux                          │ 1                 │
+│ Boissons                     │ rhums                              │ 4                 │
+│ Boissons                     │ cognac et armagnac                 │ 0                 │
+│ Boissons                     │ whisky et bourbons                 │ 10                │
+│ Boissons                     │ alcools etrangers                  │ 1                 │
+│ Boissons                     │ liqueurs                           │ 8                 │
+│ Boissons                     │ bieres et cidres                   │ 17                │
+│ Boissons                     │ eaux                               │ 15                │
+│ Boissons                     │ jus                                │ 11                │
+│ Boissons                     │ soft                               │ 24                │
+│ Boissons                     │ sirops                             │ 4                 │
+│ Boissons                     │ champagnes                         │ 5                 │
+│ Boissons                     │ mousseux                           │ 7                 │
+│ Produits Surgelés & Préparés │ pizzas                             │ 6                 │
+│ Produits Surgelés & Préparés │ poissons                           │ 2                 │
+│ Produits Surgelés & Préparés │ viandes                            │ 4                 │
+│ Produits Surgelés & Préparés │ pommes de terre                    │ 4                 │
+│ Produits Surgelés & Préparés │ legumes                            │ 2                 │
+│ Produits Surgelés & Préparés │ plats cuisines                     │ 3                 │
+│ Produits Surgelés & Préparés │ patisseries                        │ 3                 │
+│ Produits Surgelés & Préparés │ glaces                             │ 17                │
+│ Produits Surgelés & Préparés │ produits industriels               │ 10                │
+│ Charcuterie & Plats Traiteur │ snacks                             │ 16                │
+│ Charcuterie & Plats Traiteur │ plats cuisines                     │ 20                │
+│ Charcuterie & Plats Traiteur │ pate fraiche                       │ 6                 │
+│ Charcuterie & Plats Traiteur │ aide culinaire                     │ 4                 │
+│ Charcuterie & Plats Traiteur │ aperitifs                          │ 10                │
+│ Charcuterie & Plats Traiteur │ charcuterie sechee                 │ 11                │
+│ Charcuterie & Plats Traiteur │ jambon cuit                        │ 12                │
+│ Charcuterie & Plats Traiteur │ saucissons                         │ 11                │
+│ Charcuterie & Plats Traiteur │ entrees                            │ 6                 │
+│ Produits Laitiers & Crèmerie │ compotes                           │ 2                 │
+│ Produits Laitiers & Crèmerie │ sante                              │ 10                │
+│ Produits Laitiers & Crèmerie │ nature                             │ 13                │
+│ Produits Laitiers & Crèmerie │ specialites                        │ 10                │
+│ Produits Laitiers & Crèmerie │ desserts                           │ 6                 │
+│ Produits Laitiers & Crèmerie │ creme fraiche                      │ 4                 │
+│ Produits Laitiers & Crèmerie │ jus de fruits                      │ 2                 │
+│ Produits Laitiers & Crèmerie │ lait frais                         │ 2                 │
+│ Produits Laitiers & Crèmerie │ beurre                             │ 2                 │
+│ Produits Laitiers & Crèmerie │ margarine                          │ 1                 │
+│ Produits Laitiers & Crèmerie │ fromages pate molle                │ 3                 │
+│ Produits Laitiers & Crèmerie │ lait                               │ 6                 │
+│ Produits Laitiers & Crèmerie │ oeufs                              │ 0                 │
+│ Produits Laitiers & Crèmerie │ chevre et brebis                   │ 4                 │
+│ Produits Laitiers & Crèmerie │ autres                             │ 16                │
+│ Boulangerie & Viennoiseries  │ pains                              │ 12                │
+│ Boulangerie & Viennoiseries  │ viennoiseries industrielles        │ 13                │
+│ Boulangerie & Viennoiseries  │ patisseries                        │ 35                │
+│ Boulangerie & Viennoiseries  │ snacks                             │ 7                 │
+│ Boulangerie & Viennoiseries  │ salades                            │ 2                 │
+│ Boulangerie & Viennoiseries  │ repas midi                         │ 4                 │
+│ Boulangerie & Viennoiseries  │ desserts                           │ 0                 │
+│ Boulangerie & Viennoiseries  │ snacking                           │ 8                 │
+│ Pâtisseries Emballées        │ pains speciaux emballes            │ 6                 │
+│ Pâtisseries Emballées        │ patisserie industrielle            │ 14                │
+│ Pâtisseries Emballées        │ viennoiseries industrielles        │ 4                 │
+│ Produits de Volaille         │ poulets                            │ 3                 │
+│ Produits de Volaille         │ dindes                             │ 2                 │
+│ Produits de Volaille         │ produits industriels               │ 5                 │
+│ Soins & Produits Bébé        │ bebe                               │ 22                │
+│ Hygiène & Parfumerie         │ soins visage                       │ 23                │
+│ Hygiène & Parfumerie         │ soins corps                        │ 22                │
+│ Hygiène & Parfumerie         │ douche                             │ 25                │
+│ Hygiène & Parfumerie         │ coiffants                          │ 9                 │
+│ Hygiène & Parfumerie         │ shampooings                        │ 43                │
+│ Hygiène & Parfumerie         │ coloration                         │ 24                │
+│ Hygiène & Parfumerie         │ dentaire                           │ 22                │
+│ Hygiène & Parfumerie         │ deodorants                         │ 16                │
+│ Hygiène & Parfumerie         │ hygiene feminine                   │ 13                │
+│ Hygiène & Parfumerie         │ couches                            │ 4                 │
+│ Hygiène & Parfumerie         │ soins bebe                         │ 3                 │
+│ Hygiène & Parfumerie         │ mouchoirs                          │ 2                 │
+│ Hygiène & Parfumerie         │ premiers soins                     │ 15                │
+│ Hygiène & Parfumerie         │ homme                              │ 30                │
+│ Hygiène & Parfumerie         │ eau de toilette                    │ 9                 │
+│ Jouets & Jeux                │ jouets bebe                        │ 6                 │
+│ Jouets & Jeux                │ jouets filles                      │ 7                 │
+│ Jouets & Jeux                │ jouets garcons                     │ 7                 │
+│ Jouets & Jeux                │ jeux mixtes                        │ 14                │
+│ Cosmétiques & Maquillage     │ l'oreal                            │ 44                │
+│ Cosmétiques & Maquillage     │ rimmel                             │ 35                │
+│ Cosmétiques & Maquillage     │ massage                            │ 6                 │
+│ Cosmétiques & Maquillage     │ gemey                              │ 44                │
+│ Bricolage & Outillage        │ colles et adhesifs                 │ 8                 │
+│ Bricolage & Outillage        │ peinture                           │ 0                 │
+│ Bricolage & Outillage        │ outillage et accessoires peinture  │ 8                 │
+│ Bricolage & Outillage        │ Salle de bain                      │ 2                 │
+│ Bricolage & Outillage        │ quincaillerie                      │ 18                │
+│ Bricolage & Outillage        │ eclairage                          │ 4                 │
+│ Bricolage & Outillage        │ energie portable                   │ 10                │
+│ Bricolage & Outillage        │ accessoires electriques            │ 18                │
+│ Bricolage & Outillage        │ jardinage                          │ 4                 │
+│ Bricolage & Outillage        │ accessoires et soins animaux       │ 12                │
+│ Bricolage & Outillage        │ litiere                            │ 1                 │
+│ Bricolage & Outillage        │ auto et velo                       │ 0                 │
+│ Soins de la Maison           │ emballages menagers                │ 4                 │
+│ Maison & Décoration          │ salle de bain                      │ 2                 │
+│ Maison & Décoration          │ rangement et penderie              │ 0                 │
+│ Maison & Décoration          │ repassage                          │ 0                 │
+│ Maison & Décoration          │ decoration                         │ 0                 │
+│ Maison & Décoration          │ bougies                            │ 9                 │
+└──────────────────────────────┴────────────────────────────────────┴───────────────────┘
+Est-ce que les tickets de caisse existaient tous ? Non, tous ont été ajoutés le 15.
+┌──────────┬─────────────────────────────┐
+│ count(*) │        analyse_data         │
+├──────────┼─────────────────────────────┤
+│ 39998    │ Nouveau ticket ajouté le 15 │
+│ 604      │ Ajout sans ticket le 14     │
+└──────────┴─────────────────────────────┘
